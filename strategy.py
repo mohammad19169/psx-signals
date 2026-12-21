@@ -267,6 +267,7 @@ def analyse(symbol, raw_bars, market_ok):
     chart_events = [{"date": dates[e["i"]], "type": e["type"], "price": c[e["i"]]} for e in events if e["i"] >= n - W]
     return {
         "symbol": symbol, "status": status, "reasons": reasons, "confidence": confidence, "score": score,
+        "signal_date": dates[last_event["i"]] if status in ("BUY", "SELL") else None,
         "date": dates[L], "close": c[L], "stop": stop, "entry": entry,
         "stop_pct": (stop / c[L] - 1) if stop else None,
         "rsi": r[L], "sma50": s50[L], "sma200": s200[L], "macd_up": m[L] is not None and m[L] > ms[L],
