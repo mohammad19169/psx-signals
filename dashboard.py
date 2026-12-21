@@ -30,6 +30,8 @@ h2{font-size:16px;margin:28px 0 10px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
 .warn{background:var(--watch-bg);color:var(--watch);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px}
 .market{display:grid;grid-template-columns:1fr 1.3fr;gap:16px;align-items:center}
+.market>*,.grid2>*,.cards>*{min-width:0}
+body{overflow-x:hidden}
 .regime{font-size:20px;font-weight:700}
 .stats{display:flex;flex-wrap:wrap;gap:18px;margin-top:10px}
 .stat b{display:block;font-size:16px}
@@ -76,7 +78,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 svg text{fill:var(--muted);font-size:10px}
 .foot{color:var(--muted);font-size:12px;margin-top:28px}
 .foot li{margin:3px 0}
-@media (max-width:760px){.market,.grid2{grid-template-columns:1fr}.counts{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:760px){.market,.grid2{grid-template-columns:1fr}.counts{grid-template-columns:repeat(3,1fr)}.cards{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
