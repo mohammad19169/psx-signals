@@ -2,6 +2,7 @@
 
 Holdings are private: they come from the HOLDINGS environment variable (a GitHub secret) or a local,
 git-ignored holdings.txt - one holding per line:   SYMBOL  QUANTITY  AVERAGE_COST
+plus an optional line with available cash:           CASH  AMOUNT
 Nothing about holdings is written to the repo, the public dashboard or the (public) workflow logs.
 """
 import os
@@ -11,16 +12,49 @@ import fetch
 import strategy
 
 LOCAL_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "holdings.txt")
+RISK_PER_TRADE = 0.01   # a stop-loss hit should cost at most ~1% of net worth
+MAX_POSITION = 0.20     # no single stock above 20% of net worth
+MIN_POSITION = 0.03     # below ~3% of net worth a trade isn't worth the brokerage
 
 
-def load():
+def _lines():
     text = os.environ.get("HOLDINGS", "")
     if not text.strip() and os.path.exists(LOCAL_FILE):
         with open(LOCAL_FILE) as f:
             text = f.read()
+    return [line.split("#")[0].replace(",", "").split() for line in text.splitlines()]
+
+
+def load_cash():
+    for parts in _lines():
+        if len(parts) == 2 and parts[0].upper() == "CASH":
+            try:
+                return float(parts[1])
+            except ValueError:
+                pass
+    return 0.0
+
+
+def suggest_size(symbol, price, stop, held, cash, net_worth):
+    """Shares to buy: risk RISK_PER_TRADE of net worth down to the stop, capped at MAX_POSITION and cash."""
+    if not stop or stop >= price or price <= 0:
+        return None
+    if net_worth <= 0:
+        return None
+    have = sum(h["value"] for h in held if h["symbol"] == symbol)
+    amount = min(net_worth * RISK_PER_TRADE / (price - stop) * price, MAX_POSITION * net_worth - have, cash)
+    shares = int(max(amount, 0) // price)
+    note = ""
+    if shares * price < MIN_POSITION * net_worth:
+        shares = 0
+        note = ("already at the 20% limit" if MAX_POSITION * net_worth - have < MIN_POSITION * net_worth
+                else "not enough cash left")
+    return {"shares": shares, "amount": shares * price, "risk": shares * (price - stop), "note": note}
+
+
+def load():
     out = []
-    for line in text.replace(",", " ").splitlines():
-        parts = line.split("#")[0].split()
+    for parts in _lines():
         if len(parts) < 3:
             continue
         try:

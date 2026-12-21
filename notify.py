@@ -24,7 +24,7 @@ def _push(topic, title, body, tags, priority="default"):
         resp.read()
 
 
-def send_alerts(stocks, market, warnings, log=print):
+def send_alerts(stocks, market, warnings, sizing=None, log=print):
     topic = os.environ.get("NTFY_TOPIC", "").strip()
     if not topic:
         return
@@ -39,6 +39,12 @@ def send_alerts(stocks, market, warnings, log=print):
             line = f"{s['status']} {s['symbol']} @ {s['close']:,.2f}"
             if s["status"] == "BUY":
                 line += f" | stop {s['stop']:,.2f} | {s['confidence']} confidence"
+                size = sizing(s["symbol"], s["close"], s["stop"]) if sizing else None
+                if size and size["shares"]:
+                    line += (f"\n  Suggested: buy {size['shares']:,} shares (~Rs {size['amount']:,.0f})."
+                             f" If the stop is hit you lose ~Rs {size['risk']:,.0f}")
+                elif size:
+                    line += f"\n  Suggested: skip - {size['note']}"
             lines.append(line + f"\n  {s['reasons'][0]}")
         n_buy = sum(s["status"] == "BUY" for s in new)
         n_sell = len(new) - n_buy

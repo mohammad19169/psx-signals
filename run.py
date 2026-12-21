@@ -75,7 +75,9 @@ def main():
                      f"Signals use the last official close ({asof}); today's close is picked up by the next update after 5 PM.")
     my_holdings = holdings.process(data, stocks, offline=offline)
     password = os.environ.get("HOLDINGS_PASSWORD", "").strip()
-    holdings_box = vault.encrypt(json.dumps(my_holdings), password) if my_holdings and password else None
+    cash = holdings.load_cash()
+    holdings_box = (vault.encrypt(json.dumps({"holdings": my_holdings, "cash": cash}), password)
+                    if (my_holdings or cash) and password else None)
     dashboard.render({
         "asof": asof, "generated": now.strftime("%d %b %Y, %H:%M PKT"), "live_note": live_note,
         "warnings": warnings, "market": market, "portfolio": portfolio, "stocks": stocks,
@@ -90,7 +92,15 @@ def main():
         if s["status"] in ("BUY", "SELL"):
             print(f"  {s['status']:4} {s['symbol']:8} {s['close']:>10,.2f}  {s['reasons'][0]}")
     notify.send_holdings(my_holdings)
-    notify.send_alerts(stocks, market, warnings)
+    net_worth, cash_left = cash + sum(h["value"] for h in my_holdings), [cash]
+
+    def sizing(sym, price, stop):  # alerts are sized strongest-first, sharing the available cash
+        size = holdings.suggest_size(sym, price, stop, my_holdings, cash_left[0], net_worth)
+        if size:
+            cash_left[0] -= size["amount"]
+        return size
+
+    notify.send_alerts(stocks, market, warnings, sizing if net_worth > 0 else None)
     print(f"\nDashboard saved to {out}")
     if "--no-open" not in sys.argv:
         webbrowser.open("file:///" + out.replace("\\", "/"))

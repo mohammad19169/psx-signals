@@ -287,15 +287,17 @@ function lockedView(msg) {
   $('#unlockf').onsubmit = async e => { e.preventDefault(); await unlock($('#pw').value, true); };
 }
 async function unlock(pw, remember) {
-  try { const H = await openBox(D.holdings, pw); if (remember) store.set(pw); renderHoldings(H); }
+  try { const P = await openBox(D.holdings, pw); if (remember) store.set(pw); renderHoldings(Array.isArray(P) ? P : P.holdings, P.cash || 0); }
   catch (e) { store.del(); lockedView(e.message === 'wrong password' ? '<span class="neg">Wrong password - try again.</span>' : 'Could not unlock on this browser.'); }
 }
-function renderHoldings(H) {
+function renderHoldings(H, cash) {
   const val = H.reduce((a,h) => a+h.value, 0), cost = H.reduce((a,h) => a+h.cost_val, 0);
   const ord = {EXIT:0, WEAK:1, HOLD:2}, cnt = s => H.filter(h => h.status===s).length;
   H.sort((a,b) => ord[a.status]-ord[b.status] || a.pl_pct-b.pl_pct);
   $('#myhold').innerHTML = `<div class="hold-sum">
-      <div><b>Rs ${num(val,0)}</b><span>Market value</span></div>
+      <div><b>Rs ${num(val+cash,0)}</b><span>Net worth</span></div>
+      ${cash ? `<div><b>Rs ${num(cash,0)}</b><span>Cash (${num(100*cash/(val+cash),0)}%)</span></div>` : ''}
+      <div><b>Rs ${num(val,0)}</b><span>In stocks</span></div>
       <div><b>${pct(cost ? val/cost-1 : 0)}</b><span>Total P/L</span></div>
       <div><b><span class="${val>=cost?'pos':'neg'}">Rs ${val>=cost?'+':''}${num(val-cost,0)}</span></b><span>Profit / loss</span></div>
       <div><b><span class="neg">${cnt('EXIT')}</span> · <span style="color:var(--watch)">${cnt('WEAK')}</span> · <span class="pos">${cnt('HOLD')}</span></b><span>Exit · Weak · Hold</span></div></div>
