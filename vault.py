@@ -9,7 +9,7 @@ import hashlib
 import hmac
 import os
 
-ITERATIONS = 200_000
+ITERATIONS = 600_000
 
 
 def _keystream(key, iv, length):
