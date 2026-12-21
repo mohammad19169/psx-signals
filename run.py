@@ -83,8 +83,8 @@ def main():
     for s in stocks:
         if s["status"] in ("BUY", "SELL"):
             print(f"  {s['status']:4} {s['symbol']:8} {s['close']:>10,.2f}  {s['reasons'][0]}")
-    notify.send_alerts(stocks, market, warnings)
     notify.send_holdings(holdings.process(data, stocks, offline=offline))
+    notify.send_alerts(stocks, market, warnings)
     print(f"\nDashboard saved to {out}")
     if "--no-open" not in sys.argv:
         webbrowser.open("file:///" + out.replace("\\", "/"))
