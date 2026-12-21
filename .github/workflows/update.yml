@@ -32,6 +32,7 @@ jobs:
         run: python run.py --no-open --out site/index.html
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          HOLDINGS: ${{ secrets.HOLDINGS }}
 
       - name: Save updated price data to the repo
         run: |

@@ -3,6 +3,7 @@
 Enabled only when the NTFY_TOPIC environment variable is set (a GitHub secret in the scheduled workflow).
 Each signal is sent once - already-sent alerts are remembered in data/alerts_sent.json.
 """
+import hashlib
 import os
 import urllib.request
 
@@ -58,6 +59,60 @@ def send_alerts(stocks, market, warnings, log=print):
             sent.append(key)
         except Exception as e:
             log(f"Could not send phone alert: {e}")
+
+    fetch.save_json(SENT_FILE, sent[-300:])
+
+
+def _private_key(topic, key):
+    """alerts_sent.json is in the public repo, so holding-related keys are stored only as hashes."""
+    return "h:" + hashlib.sha256(f"{topic}|{key}".encode()).hexdigest()[:20]
+
+
+def send_holdings(holdings, log=print):
+    topic = os.environ.get("NTFY_TOPIC", "").strip()
+    if not topic or not holdings:
+        return
+    sent = fetch.load_json(SENT_FILE) or []
+    date = max(h["date"] for h in holdings)
+    order = {"EXIT": 0, "WEAK": 1, "HOLD": 2}
+    fmt = lambda h: (f"{h['symbol']} {h['close']:,.2f} ({h['pl_pct']:+.1%})"
+                     + (f" exit<{h['stop']:,.2f}" if h["stop"] and h["status"] != "EXIT" else "") + f" - {h['reasons'][0]}")
+
+    # 1) popup when a holding turns WEAK or EXIT today
+    changed = [h for h in holdings if h["status"] != h["prev_status"] and h["status"] in ("EXIT", "WEAK")
+               and _private_key(topic, f"{h['symbol']}:{h['status']}:{h['date']}") not in sent]
+    if changed:
+        changed.sort(key=lambda h: order[h["status"]])
+        n_exit = sum(h["status"] == "EXIT" for h in changed)
+        title = "Your holdings: " + (f"{n_exit} EXIT signal" + ("s" if n_exit > 1 else "") if n_exit
+                                     else f"{len(changed)} turned weak")
+        body = "\n".join(f"{h['status']}: {fmt(h)}" for h in changed)
+        try:
+            _push(topic, title, body + "\n\nBased on the close of " + date + ".", "warning", "high")
+            sent += [_private_key(topic, f"{h['symbol']}:{h['status']}:{h['date']}") for h in changed]
+            log("Sent holdings alert")
+        except Exception as e:
+            log(f"Could not send holdings alert: {e}")
+
+    # 2) one quiet portfolio summary per trading day
+    key = _private_key(topic, f"summary:{date}")
+    if key not in sent:
+        value, cost = sum(h["value"] for h in holdings), sum(h["cost_val"] for h in holdings)
+        counts = {s: sum(h["status"] == s for h in holdings) for s in order}
+        title = (f"My portfolio {(value / cost - 1) if cost else 0:+.1%} | "
+                 + ", ".join(f"{n} {s}" for s, n in counts.items() if n))
+        lines = [f"Value Rs {value:,.0f} | P/L Rs {value - cost:+,.0f} (close {date})", ""]
+        for s in order:
+            group = sorted((h for h in holdings if h["status"] == s), key=lambda h: h["pl_pct"])
+            if group:
+                lines.append(f"{s}:")
+                lines += [f"  {fmt(h)}" for h in group]
+        try:
+            _push(topic, title, "\n".join(lines), "briefcase")
+            sent.append(key)
+            log("Sent portfolio summary")
+        except Exception as e:
+            log(f"Could not send portfolio summary: {e}")
 
     fetch.save_json(SENT_FILE, sent[-300:])
 
