@@ -78,6 +78,17 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 svg text{fill:var(--muted);font-size:10px}
 .foot{color:var(--muted);font-size:12px;margin-top:28px}
 .foot li{margin:3px 0}
+.hold-sum{display:flex;flex-wrap:wrap;gap:10px 22px;margin:4px 0 12px}
+.hold-sum b{display:block;font-size:18px}
+.hold-sum span{color:var(--muted);font-size:12px}
+.hrow{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;padding:10px 12px;border-top:1px solid var(--line);border-left:4px solid var(--c)}
+.hrow[data-sym]{cursor:pointer}
+.hrow .why{grid-column:1/-1;color:var(--muted);font-size:12px}
+.h-EXIT{--c:var(--sell);--cb:var(--sell-bg)}.h-WEAK{--c:var(--watch);--cb:var(--watch-bg)}.h-HOLD{--c:var(--buy);--cb:var(--buy-bg)}
+.unlock{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.unlock input[type=password]{padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--text);font-size:15px;min-width:0;flex:1 1 180px}
+.btn{border:none;border-radius:8px;padding:9px 16px;background:var(--hold);color:#fff;font-weight:600;cursor:pointer;font-size:14px}
+.linkbtn{border:none;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:12px;padding:0}
 @media (max-width:760px){.market,.grid2{grid-template-columns:1fr}.counts{grid-template-columns:repeat(3,1fr)}.cards{grid-template-columns:1fr}}
 </style>
 </head>
@@ -101,6 +112,9 @@ svg text{fill:var(--muted);font-size:10px}
 </div>
 
 <div class="counts" id="counts"></div>
+
+<div id="myhold-wrap"><h2>&#128188; My holdings <span class="sub">(private &middot; password protected)</span></h2>
+<div class="panel" id="myhold"></div></div>
 
 <h2>&#128276; Action alerts</h2>
 <div class="cards" id="alerts"></div>
@@ -226,7 +240,8 @@ renderTable();
 
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-sym]'); if (!el) return;
-  const s = S.find(x => x.symbol === el.dataset.sym), b = s.backtest;
+  const s = S.find(x => x.symbol === el.dataset.sym); if (!s) return;
+  const b = s.backtest;
   const trades = s.recent_trades.map(t => `<tr><td>${t.entry_date}</td><td>${num(t.entry_px)}</td><td>${t.exit_date}</td><td>${num(t.exit_px)}</td><td>${t.days}d</td><td>${pct(t.ret)}</td></tr>`).join('');
   $('#dlgbody').innerHTML = `<div class="dlg-head s-${s.status}"><div><span class="sym">${s.symbol}</span> <span class="badge">${s.status}</span> <span class="name">${esc(s.name)}</span>
      <div class="name">Close ${num(s.close)} on ${s.date} · score ${s.score}/100 · confidence ${s.confidence}</div></div><button class="close" onclick="dlg.close()">Close ✕</button></div>
@@ -248,6 +263,54 @@ document.addEventListener('click', e => {
     </div>`;
   dlg.showModal();
 });
+// ---- private holdings: encrypted on the server, decrypted here with the password ----
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const cat = (...a) => { const o = new Uint8Array(a.reduce((n,x) => n+x.length, 0)); let i = 0; a.forEach(x => { o.set(x,i); i += x.length; }); return o; };
+async function openBox(box, pw) {
+  const sub = crypto.subtle, [salt, iv, ct, tag] = ['salt','iv','ct','tag'].map(k => b64(box[k]));
+  const base = await sub.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await sub.deriveBits({name:'PBKDF2', hash:'SHA-256', salt, iterations:box.iter}, base, 512));
+  const hk = raw => sub.importKey('raw', raw, {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
+  const [encKey, macKey] = [await hk(bits.slice(0,32)), await hk(bits.slice(32))];
+  const mac = new Uint8Array(await sub.sign('HMAC', macKey, cat(iv, ct)));
+  if (mac.length !== tag.length || mac.some((v,i) => v !== tag[i])) throw new Error('wrong password');
+  const blocks = await Promise.all(Array.from({length: Math.ceil(ct.length/32)}, (_, n) => {
+    const c = new Uint8Array(4); new DataView(c.buffer).setUint32(0, n); return sub.sign('HMAC', encKey, cat(iv, c)); }));
+  const ks = cat(...blocks.map(b => new Uint8Array(b)));
+  return JSON.parse(new TextDecoder().decode(ct.map((v,i) => v ^ ks[i])));
+}
+const PWKEY = 'psx-holdings-pw';
+const store = {get(){try{return localStorage.getItem(PWKEY)}catch(e){return null}}, set(v){try{localStorage.setItem(PWKEY,v)}catch(e){}}, del(){try{localStorage.removeItem(PWKEY)}catch(e){}}};
+function lockedView(msg) {
+  $('#myhold').innerHTML = `<div class="sub" style="margin-bottom:8px">${msg || 'Enter your password to see your portfolio. It is remembered on this device.'}</div>
+    <form class="unlock" id="unlockf"><input type="password" id="pw" placeholder="Password" autocomplete="current-password"><button class="btn">Unlock</button></form>`;
+  $('#unlockf').onsubmit = async e => { e.preventDefault(); await unlock($('#pw').value, true); };
+}
+async function unlock(pw, remember) {
+  try { const H = await openBox(D.holdings, pw); if (remember) store.set(pw); renderHoldings(H); }
+  catch (e) { store.del(); lockedView(e.message === 'wrong password' ? '<span class="neg">Wrong password - try again.</span>' : 'Could not unlock on this browser.'); }
+}
+function renderHoldings(H) {
+  const val = H.reduce((a,h) => a+h.value, 0), cost = H.reduce((a,h) => a+h.cost_val, 0);
+  const ord = {EXIT:0, WEAK:1, HOLD:2}, cnt = s => H.filter(h => h.status===s).length;
+  H.sort((a,b) => ord[a.status]-ord[b.status] || a.pl_pct-b.pl_pct);
+  $('#myhold').innerHTML = `<div class="hold-sum">
+      <div><b>Rs ${num(val,0)}</b><span>Market value</span></div>
+      <div><b>${pct(cost ? val/cost-1 : 0)}</b><span>Total P/L</span></div>
+      <div><b><span class="${val>=cost?'pos':'neg'}">Rs ${val>=cost?'+':''}${num(val-cost,0)}</span></b><span>Profit / loss</span></div>
+      <div><b><span class="neg">${cnt('EXIT')}</span> · <span style="color:var(--watch)">${cnt('WEAK')}</span> · <span class="pos">${cnt('HOLD')}</span></b><span>Exit · Weak · Hold</span></div></div>
+    ${H.map(h => `<div class="hrow h-${h.status}" ${S.some(s => s.symbol===h.symbol) ? `data-sym="${h.symbol}"` : ''}>
+      <div><b>${esc(h.symbol)}</b> <span class="badge">${h.status}</span><div class="name">${num(h.qty,0)} @ ${num(h.cost)}</div></div>
+      <div style="text-align:right"><b>${num(h.close)}</b><div class="name">value ${num(h.value,0)}</div></div>
+      <div style="text-align:right">${pct(h.pl_pct)}<div class="name">${h.pl>=0?'+':''}${num(h.pl,0)}</div></div>
+      <div class="why">${esc(h.reasons.join(' · '))}${h.stop && h.status!=='EXIT' ? ` · <b>exit if it closes below ${num(h.stop)}</b>` : ''}</div></div>`).join('')}
+    <div class="sub" style="margin-top:10px">EXIT = below 100- &amp; 200-day averages (downtrend) · WEAK = trend weakening · HOLD = uptrend. Prices: close of ${H[0] ? H[0].date : ''}.
+    <button class="linkbtn" id="lockbtn">Lock / forget password on this device</button></div>`;
+  $('#lockbtn').onclick = () => { store.del(); lockedView(); };
+}
+if (!D.holdings) $('#myhold-wrap').remove();
+else if (!window.crypto || !crypto.subtle) $('#myhold').textContent = 'This browser cannot decrypt holdings (needs HTTPS).';
+else if (store.get()) unlock(store.get(), false); else lockedView();
 </script>
 </body>
 </html>

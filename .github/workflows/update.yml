@@ -33,6 +33,7 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           HOLDINGS: ${{ secrets.HOLDINGS }}
+          HOLDINGS_PASSWORD: ${{ secrets.HOLDINGS_PASSWORD }}
 
       - name: Save updated price data to the repo
         run: |

@@ -5,6 +5,7 @@ Usage:  python run.py            (download fresh data, then open the dashboard)
         python run.py --no-open  (don't open the browser, e.g. for scheduled runs)
         python run.py --out site/index.html  (write the dashboard somewhere else)
 """
+import json
 import os
 import sys
 import webbrowser
@@ -15,6 +16,7 @@ import fetch
 import holdings
 import notify
 import strategy
+import vault
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_OUT = os.path.join(HERE, "dashboard.html")
@@ -71,9 +73,13 @@ def main():
     if live_ok and now.date().isoformat() > asof:
         live_note = (f"'Today' column = live prices at {now:%H:%M} PKT. "
                      f"Signals use the last official close ({asof}); today's close is picked up by the next update after 5 PM.")
+    my_holdings = holdings.process(data, stocks, offline=offline)
+    password = os.environ.get("HOLDINGS_PASSWORD", "").strip()
+    holdings_box = vault.encrypt(json.dumps(my_holdings), password) if my_holdings and password else None
     dashboard.render({
         "asof": asof, "generated": now.strftime("%d %b %Y, %H:%M PKT"), "live_note": live_note,
         "warnings": warnings, "market": market, "portfolio": portfolio, "stocks": stocks,
+        "holdings": holdings_box,
     }, out)
 
     counts = {}
@@ -83,7 +89,7 @@ def main():
     for s in stocks:
         if s["status"] in ("BUY", "SELL"):
             print(f"  {s['status']:4} {s['symbol']:8} {s['close']:>10,.2f}  {s['reasons'][0]}")
-    notify.send_holdings(holdings.process(data, stocks, offline=offline))
+    notify.send_holdings(my_holdings)
     notify.send_alerts(stocks, market, warnings)
     print(f"\nDashboard saved to {out}")
     if "--no-open" not in sys.argv:
