@@ -2,23 +2,27 @@
 
 The strategy is a long-only swing/trend system (no short selling - suits Shariah-compliant investing):
 
-  BUY when the stock is in an uptrend (price > 50-day avg > 200-day avg), the overall KMI-30 market is
-  above its 200-day average, RSI is not overheated (< 75), and one trigger fires:
+  Momentum (aggressive) settings. BUY when the stock is in an uptrend (price > 50-day avg > 200-day avg),
+  RSI is not extremely overheated (< 80), and one trigger fires (signals are taken even in a weak market):
      - Breakout: close above the previous 20-day high on at least 1.5x normal volume, or
      - Momentum turn: MACD line crosses above its signal line.
-  SELL when the close falls below a trailing stop (highest close since entry minus 5x the average daily
-  move) or below the 100-day average.
+  SELL when the close falls below a trailing stop (highest close since entry minus 4x the average daily
+  move) or below the 50-day average.
 
 Signals are computed on the daily close; the backtest fills orders at the next day's open.
 """
 
 COST_PER_SIDE = 0.0025   # brokerage + CVT + exchange/CDC fees, approx. (capital gains tax not included)
-STOP_MULT = 5.0          # trailing stop distance in multiples of the average daily move
-RSI_MAX = 75
+STOP_MULT = 4.0          # trailing stop distance in multiples of the average daily move
+RSI_MAX = 80
 BREAKOUT_VOL = 1.5
 SIGNAL_FRESH_DAYS = 3    # a BUY/SELL stays on the alert list for this many sessions
 BUY_CHASE_LIMIT = 0.03   # stop showing a BUY once price is >3% above the signal fill
-EXIT_SMA = 100           # trend-break exit: close below this moving average
+EXIT_SMA = 50            # trend-break exit: close below this moving average
+BREAKOUT_DAYS = 20       # breakout = close above the highest close of this many days
+MARKET_FILTER = False    # True: only buy while KMI-30 is above its 200-day average
+STRICT_TREND = True      # require price > 50-day > 200-day (False: price > 50-day only)
+PROFIT_TARGET = None     # e.g. 0.10 = sell once a close is 10% above entry (None: let winners run)
 
 
 # ---------- indicators ----------
@@ -104,7 +108,7 @@ def market_regime(index_bars):
     if a200 and c > 1.01 * a50 and a50 > a200:
         label, note = "Bullish", "KMI-30 is above its 50- and 200-day averages - buy signals are allowed."
     elif a200 and c < a200:
-        label, note = "Bearish", "KMI-30 is below its 200-day average - new BUY signals are switched off until it recovers."
+        label, note = "Bearish", "KMI-30 is below its 200-day average - signals still fire, but failures are more likely; size carefully."
     else:
         label, note = "Mixed", "KMI-30 is above its 200-day average but not in a clean uptrend - be selective."
     ret = lambda d: (c / closes[-1 - d] - 1) if len(closes) > d else None
@@ -121,14 +125,14 @@ def market_regime(index_bars):
 def _entry_reasons(i, c, s50, s200, r, m, ms, vols, vavg, market_ok, dates):
     if i < 200 or None in (s50[i], s200[i], r[i], m[i], ms[i], m[i - 1], ms[i - 1], vavg[i - 1]):
         return None
-    if not (c[i] > s50[i] > s200[i]):
+    if not (c[i] > s50[i] > s200[i] if STRICT_TREND else c[i] > s50[i]):
         return None
-    if not market_ok.get(dates[i], True) or r[i] > RSI_MAX:
+    if (MARKET_FILTER and not market_ok.get(dates[i], True)) or r[i] > RSI_MAX:
         return None
     reasons = []
-    hi20 = max(c[i - 20:i])
-    if c[i] > hi20 and vavg[i - 1] > 0 and vols[i] >= BREAKOUT_VOL * vavg[i - 1]:
-        reasons.append(f"Breakout above 20-day high ({hi20:,.2f}) on {vols[i] / vavg[i - 1]:.1f}x normal volume")
+    hi = max(c[i - BREAKOUT_DAYS:i])
+    if c[i] > hi and vavg[i - 1] > 0 and vols[i] >= BREAKOUT_VOL * vavg[i - 1]:
+        reasons.append(f"Breakout above {BREAKOUT_DAYS}-day high ({hi:,.2f}) on {vols[i] / vavg[i - 1]:.1f}x normal volume")
     if m[i] > ms[i] and m[i - 1] <= ms[i - 1]:
         reasons.append("MACD crossed above its signal line (momentum turning up)")
     if reasons:
@@ -170,7 +174,9 @@ def analyse(symbol, raw_bars, market_ok):
         # 2) evaluate today's close
         if pos:
             reason = None
-            if c[i] < pos["stop"]:
+            if PROFIT_TARGET and c[i] >= pos["entry_px"] * (1 + PROFIT_TARGET):
+                reason = f"Profit target reached (+{PROFIT_TARGET:.0%} from entry {pos['entry_px']:,.2f})"
+            elif c[i] < pos["stop"]:
                 reason = f"Closed below trailing stop ({pos['stop']:,.2f})"
             elif sx[i] and c[i] < sx[i]:
                 reason = f"Closed below {EXIT_SMA}-day average ({sx[i]:,.2f}) - trend break"
@@ -212,7 +218,7 @@ def analyse(symbol, raw_bars, market_ok):
         status = "WATCH"
         reasons = [f"Uptrend and within {100 * (1 - c[L] / hi20):.1f}% of its 20-day high ({hi20:,.2f})",
                    f"A close above {hi20:,.2f} on strong volume would trigger a BUY"]
-        if not market_ok.get(dates[L], True):
+        if MARKET_FILTER and not market_ok.get(dates[L], True):
             reasons.append("Note: BUYs are paused while the overall market is bearish")
     elif trend_up:
         status, reasons = "WAIT", ["Uptrend, but no fresh entry trigger - wait for a breakout or MACD turn"]

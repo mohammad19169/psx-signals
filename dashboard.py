@@ -130,10 +130,10 @@ svg text{fill:var(--muted);font-size:10px}
 <th data-k="stop">Stop</th><th data-k="bt_wr">Win rate</th><th data-k="bt_pf">Profit factor</th></tr></thead><tbody></tbody></table></div>
 
 <div class="panel foot">
-<b>How the signals work</b>
+<b>How the signals work</b> <span class="sub">(aggressive momentum mode: BUYs risk 2% of net worth, up to 30% per stock)</span>
 <ul>
-<li><b>BUY</b>: stock in an uptrend (price above 50-day avg, 50-day above 200-day), KMI-30 market above its 200-day avg, RSI below 75, and either a <i>breakout</i> above the 20-day high on 1.5&times;+ volume or a <i>MACD bullish crossover</i>. Act at the next session's open; stays listed for 3 sessions unless price runs &gt;3% above entry.</li>
-<li><b>SELL</b>: close below the trailing stop (highest close since entry minus 5&times; the average daily move) or below the 100-day average.</li>
+<li><b>BUY</b>: stock in an uptrend (price above 50-day avg, 50-day above 200-day), RSI below 80, and either a <i>breakout</i> above the 20-day high on 1.5&times;+ volume or a <i>MACD bullish crossover</i>. Act at the next session's open; stays listed for 3 sessions unless price runs &gt;3% above entry.</li>
+<li><b>SELL</b>: close below the trailing stop (highest close since entry minus 4&times; the average daily move) or below the 50-day average.</li>
 <li><b>HOLD</b>: the system is in a trade; <b>WATCH</b>: uptrend and close to a breakout; <b>WAIT</b>: above the 200-day avg but no entry trigger yet; <b>AVOID</b>: downtrend.</li>
 <li><b>Confidence</b> comes from how the same rules performed on that stock over the backtest (roughly the last 4 years): High = 5+ trades, profit factor &ge;1.5, win rate &ge;45%; Low = fewer than 3 trades or losing overall.</li>
 <li><b>Score</b> (0&ndash;100) ranks overall technical strength: trend, RSI, MACD, volume, 3-month momentum and backtest edge.</li>
@@ -213,7 +213,7 @@ function card(s) {
 const byScore = (a,b) => b.score - a.score;
 const alerts = S.filter(s => s.status==='BUY' || s.status==='SELL').sort((a,b) => ORDER[a.status]-ORDER[b.status] || byScore(a,b));
 $('#alerts').innerHTML = alerts.length ? alerts.map(card).join('')
-  : `<div class="empty">No new BUY or SELL signals right now. ${M.label==='Bearish' ? 'The market filter is blocking new buys while KMI-30 is below its 200-day average.' : 'Check the WATCH list below for stocks close to a breakout.'}</div>`;
+  : `<div class="empty">No new BUY or SELL signals right now. Check the WATCH list below for stocks close to a breakout.</div>`;
 const holds = S.filter(s => s.status==='HOLD').sort(byScore);
 $('#holds').innerHTML = holds.length ? holds.map(card).join('') : '<div class="empty">The system has no open positions.</div>';
 

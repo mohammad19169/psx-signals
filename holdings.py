@@ -12,8 +12,8 @@ import fetch
 import strategy
 
 LOCAL_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "holdings.txt")
-RISK_PER_TRADE = 0.01   # a stop-loss hit should cost at most ~1% of net worth
-MAX_POSITION = 0.20     # no single stock above 20% of net worth
+RISK_PER_TRADE = 0.02   # aggressive: a stop-loss hit costs up to ~2% of net worth
+MAX_POSITION = 0.30     # aggressive: up to 30% of net worth in one stock
 MIN_POSITION = 0.03     # below ~3% of net worth a trade isn't worth the brokerage
 
 
@@ -47,7 +47,7 @@ def suggest_size(symbol, price, stop, held, cash, net_worth):
     note = ""
     if shares * price < MIN_POSITION * net_worth:
         shares = 0
-        note = ("already at the 20% limit" if MAX_POSITION * net_worth - have < MIN_POSITION * net_worth
+        note = ("already at the 30% limit" if MAX_POSITION * net_worth - have < MIN_POSITION * net_worth
                 else "not enough cash left")
     return {"shares": shares, "amount": shares * price, "risk": shares * (price - stop), "note": note}
 
