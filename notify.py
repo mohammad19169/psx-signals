@@ -7,6 +7,7 @@ import hashlib
 import os
 import time
 import urllib.request
+from datetime import date, datetime, timedelta
 
 import fetch
 
@@ -14,12 +15,32 @@ DASHBOARD_URL = "https://mohammad19169.github.io/psx-signals/"
 SENT_FILE = "alerts_sent.json"
 
 
+QUIET_START, QUIET_END = 22, 8   # PKT hours; alerts produced at night are held until the morning
+MORNING_DELIVERY = (8, 30)       # ...and delivered at 8:30 AM, before the 9:30 market open
+_queued = [0]                    # messages held this run, delivered 20s apart so phones don't group them
+
+
+def _delivery_time():
+    """Unix time to deliver at if we're in quiet hours, else None (send now)."""
+    now = datetime.now(fetch.PKT)
+    if QUIET_END <= now.hour < QUIET_START:
+        return None
+    morning = now.replace(hour=MORNING_DELIVERY[0], minute=MORNING_DELIVERY[1], second=0, microsecond=0)
+    if now.hour >= QUIET_START:
+        morning += timedelta(days=1)
+    _queued[0] += 1
+    return int(morning.timestamp()) + 20 * (_queued[0] - 1)
+
+
 def _push(topic, title, body, tags, priority="default"):
-    if priority != "default":
+    headers = {"Title": title, "Tags": tags, "Priority": priority, "Click": DASHBOARD_URL}
+    at = _delivery_time()
+    if at:
+        headers["At"] = str(at)
+    elif priority != "default":
         time.sleep(5)  # arriving seconds after a quiet message keeps phones from grouping away the popup
-    req = urllib.request.Request(f"https://ntfy.sh/{topic}", data=body.encode("utf-8"), method="POST", headers={
-        "Title": title, "Tags": tags, "Priority": priority, "Click": DASHBOARD_URL,
-    })
+    req = urllib.request.Request(f"https://ntfy.sh/{topic}", data=body.encode("utf-8"), method="POST",
+                                 headers=headers)
     with urllib.request.urlopen(req, timeout=30) as resp:
         resp.read()
 
@@ -58,9 +79,11 @@ def send_alerts(stocks, market, warnings, sizing=None, log=print):
         except Exception as e:
             log(f"Could not send phone alert: {e}")
 
+    # warn only if downloads failed AND the saved data is really stale (a blip after a good run is harmless)
     failed = sum("download failed" in w for w in warnings)
+    stale_days = (datetime.now(fetch.PKT).date() - date.fromisoformat(market["date"])).days
     key = f"datafail:{market['date']}"
-    if failed >= 5 and key not in sent:
+    if failed >= 5 and stale_days >= 3 and key not in sent:
         try:
             _push(topic, "PSX signals: data update problem",
                   f"{failed} of 31 downloads from PSX failed - the dashboard is using saved data. "
