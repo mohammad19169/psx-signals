@@ -2,271 +2,271 @@
  {
   "symbol": "AIRLINK",
   "name": "Air Link Communication Limited",
-  "ldcp": 94.99,
-  "current": 94.29,
-  "change_pct": -0.737,
-  "weight": 0.45,
-  "volume": 152245.0
+  "ldcp": 94.29,
+  "current": 97.14,
+  "change_pct": 3.023,
+  "weight": 0.46,
+  "volume": 939060.0
  },
  {
   "symbol": "ATRL",
   "name": "Attock Refinery Limited",
-  "ldcp": 822.34,
-  "current": 828.74,
-  "change_pct": 0.7779999999999999,
-  "weight": 1.43,
-  "volume": 205777.0
+  "ldcp": 828.74,
+  "current": 861.88,
+  "change_pct": 3.9989999999999997,
+  "weight": 1.48,
+  "volume": 586576.0
  },
  {
   "symbol": "CNERGY",
   "name": "Cnergyico PK  Limited",
-  "ldcp": 10.2,
-  "current": 10.14,
-  "change_pct": -0.588,
+  "ldcp": 10.14,
+  "current": 10.36,
+  "change_pct": 2.17,
   "weight": 0.57,
-  "volume": 10656655.0
+  "volume": 15971809.0
  },
  {
   "symbol": "DGKC",
   "name": "D.G. Khan Cement Company Limited",
-  "ldcp": 190.62,
-  "current": 192.08,
-  "change_pct": 0.766,
-  "weight": 1.71,
-  "volume": 1066633.0
+  "ldcp": 192.08,
+  "current": 191.7,
+  "change_pct": -0.198,
+  "weight": 1.69,
+  "volume": 819976.0
  },
  {
   "symbol": "EFERT",
   "name": "Engro Fertilizers Limited",
-  "ldcp": 222.87,
-  "current": 223.9,
-  "change_pct": 0.462,
-  "weight": 5.46,
-  "volume": 255642.0
+  "ldcp": 223.9,
+  "current": 223.71,
+  "change_pct": -0.08499999999999999,
+  "weight": 5.42,
+  "volume": 257476.0
  },
  {
   "symbol": "ENGROH",
   "name": "Engro Holdings Limited",
-  "ldcp": 301.57,
-  "current": 302.32,
-  "change_pct": 0.249,
-  "weight": 11.08,
-  "volume": 713733.0
+  "ldcp": 302.32,
+  "current": 303.84,
+  "change_pct": 0.503,
+  "weight": 11.07,
+  "volume": 738457.0
  },
  {
   "symbol": "FATIMA",
   "name": "Fatima Fertilizer Company Limited",
-  "ldcp": 144.98,
-  "current": 145.0,
-  "change_pct": 0.013999999999999999,
-  "weight": 1.85,
-  "volume": 341294.0
+  "ldcp": 145.0,
+  "current": 145.08,
+  "change_pct": 0.055,
+  "weight": 1.84,
+  "volume": 253013.0
  },
  {
   "symbol": "FCCL",
   "name": "Fauji Cement Company Limited",
-  "ldcp": 57.6,
-  "current": 57.69,
-  "change_pct": 0.156,
-  "weight": 2.01,
-  "volume": 1890597.0
+  "ldcp": 57.69,
+  "current": 57.4,
+  "change_pct": -0.503,
+  "weight": 1.99,
+  "volume": 1550014.0
  },
  {
   "symbol": "FFC",
   "name": "Fauji Fertilizer Company Limited",
-  "ldcp": 574.61,
-  "current": 573.59,
-  "change_pct": -0.178,
-  "weight": 12.28,
-  "volume": 309458.0
+  "ldcp": 573.59,
+  "current": 575.71,
+  "change_pct": 0.37,
+  "weight": 12.25,
+  "volume": 476416.0
  },
  {
   "symbol": "FFL",
   "name": "Fauji Foods Limited",
-  "ldcp": 13.61,
-  "current": 13.59,
-  "change_pct": -0.147,
+  "ldcp": 13.59,
+  "current": 13.69,
+  "change_pct": 0.736,
   "weight": 0.28,
-  "volume": 727893.0
+  "volume": 298460.0
  },
  {
   "symbol": "GHNI",
   "name": "Ghandhara Industries Limited",
-  "ldcp": 1097.83,
-  "current": 1101.05,
-  "change_pct": 0.293,
+  "ldcp": 1101.05,
+  "current": 1108.88,
+  "change_pct": 0.711,
   "weight": 0.67,
-  "volume": 74981.0
+  "volume": 23626.0
  },
  {
   "symbol": "HUBC",
   "name": "The Hub Power Company Limited",
-  "ldcp": 209.84,
-  "current": 208.98,
-  "change_pct": -0.41000000000000003,
+  "ldcp": 208.98,
+  "current": 210.21,
+  "change_pct": 0.5890000000000001,
   "weight": 8.25,
-  "volume": 831556.0
+  "volume": 665719.0
  },
  {
   "symbol": "LUCK",
   "name": "Lucky Cement Limited",
-  "ldcp": 404.76,
-  "current": 405.55,
-  "change_pct": 0.19499999999999998,
-  "weight": 7.24,
-  "volume": 325329.0
+  "ldcp": 405.55,
+  "current": 411.72,
+  "change_pct": 1.521,
+  "weight": 7.3,
+  "volume": 604924.0
  },
  {
   "symbol": "MARI",
   "name": "Mari Energies Limited",
-  "ldcp": 665.43,
-  "current": 662.07,
-  "change_pct": -0.505,
-  "weight": 6.45,
-  "volume": 346332.0
+  "ldcp": 662.07,
+  "current": 664.69,
+  "change_pct": 0.396,
+  "weight": 6.44,
+  "volume": 507036.0
  },
  {
   "symbol": "MEBL",
   "name": "Meezan Bank Limited",
-  "ldcp": 536.07,
-  "current": 540.75,
-  "change_pct": 0.873,
-  "weight": 9.88,
-  "volume": 438715.0
+  "ldcp": 540.75,
+  "current": 545.15,
+  "change_pct": 0.814,
+  "weight": 9.9,
+  "volume": 277412.0
  },
  {
   "symbol": "MLCF",
   "name": "Maple Leaf Cement Factory Limited",
-  "ldcp": 96.97,
-  "current": 98.63,
-  "change_pct": 1.712,
-  "weight": 1.89,
-  "volume": 3413081.0
+  "ldcp": 98.63,
+  "current": 99.09,
+  "change_pct": 0.466,
+  "weight": 1.88,
+  "volume": 2071828.0
  },
  {
   "symbol": "MTL",
   "name": "Millat Tractors Limited",
-  "ldcp": 291.91,
-  "current": 292.73,
-  "change_pct": 0.281,
+  "ldcp": 292.73,
+  "current": 294.35,
+  "change_pct": 0.553,
   "weight": 2.13,
-  "volume": 71839.0
+  "volume": 92838.0
  },
  {
   "symbol": "NCPL",
   "name": "Nishat Chunian Power Limited",
-  "ldcp": 40.71,
-  "current": 39.92,
-  "change_pct": -1.941,
+  "ldcp": 39.92,
+  "current": 40.15,
+  "change_pct": 0.5760000000000001,
   "weight": 0.33,
-  "volume": 1522817.0
+  "volume": 706006.0
  },
  {
   "symbol": "NML",
   "name": "Nishat Mills Limited",
-  "ldcp": 119.11,
-  "current": 123.73,
-  "change_pct": 3.879,
+  "ldcp": 123.73,
+  "current": 124.09,
+  "change_pct": 0.291,
   "weight": 0.79,
-  "volume": 2372009.0
+  "volume": 496573.0
  },
  {
   "symbol": "NRL",
   "name": "National Refinery Limited",
-  "ldcp": 395.68,
-  "current": 389.44,
-  "change_pct": -1.577,
-  "weight": 0.61,
-  "volume": 381214.0
+  "ldcp": 389.44,
+  "current": 405.69,
+  "change_pct": 4.173,
+  "weight": 0.63,
+  "volume": 829019.0
  },
  {
   "symbol": "OGDC",
   "name": "Oil & Gas Development Company Limited",
-  "ldcp": 275.83,
-  "current": 272.78,
-  "change_pct": -1.106,
-  "weight": 7.14,
-  "volume": 1907720.0
+  "ldcp": 272.78,
+  "current": 273.88,
+  "change_pct": 0.40299999999999997,
+  "weight": 7.13,
+  "volume": 1010076.0
  },
  {
   "symbol": "PAEL",
   "name": "Pak Elektron Limited",
-  "ldcp": 27.89,
-  "current": 27.98,
-  "change_pct": 0.32299999999999995,
-  "weight": 0.58,
-  "volume": 2292755.0
+  "ldcp": 27.98,
+  "current": 27.91,
+  "change_pct": -0.25,
+  "weight": 0.57,
+  "volume": 1519261.0
  },
  {
   "symbol": "PIBTL",
   "name": "Pakistan International Bulk Terminal",
-  "ldcp": 11.96,
-  "current": 11.97,
-  "change_pct": 0.084,
+  "ldcp": 11.97,
+  "current": 12.0,
+  "change_pct": 0.251,
   "weight": 0.39,
-  "volume": 2606853.0
+  "volume": 4334097.0
  },
  {
   "symbol": "PPL",
   "name": "Pakistan Petroleum Limited",
-  "ldcp": 198.89,
-  "current": 196.43,
-  "change_pct": -1.237,
-  "weight": 5.34,
-  "volume": 1363052.0
+  "ldcp": 196.43,
+  "current": 197.09,
+  "change_pct": 0.336,
+  "weight": 5.32,
+  "volume": 1281430.0
  },
  {
   "symbol": "PRL",
   "name": "Pakistan Refinery Limited",
-  "ldcp": 73.16,
-  "current": 72.04,
-  "change_pct": -1.5310000000000001,
-  "weight": 0.74,
-  "volume": 2260967.0
+  "ldcp": 72.04,
+  "current": 74.46,
+  "change_pct": 3.359,
+  "weight": 0.76,
+  "volume": 6020144.0
  },
  {
   "symbol": "PSO",
   "name": "Pakistan State Oil Company Limited",
-  "ldcp": 340.76,
-  "current": 339.27,
-  "change_pct": -0.437,
-  "weight": 3.23,
-  "volume": 530653.0
+  "ldcp": 339.27,
+  "current": 339.6,
+  "change_pct": 0.097,
+  "weight": 3.22,
+  "volume": 659560.0
  },
  {
   "symbol": "SAZEW",
   "name": "Sazgar Engineering Works Limited",
-  "ldcp": 1258.73,
-  "current": 1245.95,
-  "change_pct": -1.015,
-  "weight": 1.07,
-  "volume": 86537.0
+  "ldcp": 1245.95,
+  "current": 1239.28,
+  "change_pct": -0.5349999999999999,
+  "weight": 1.06,
+  "volume": 90640.0
  },
  {
   "symbol": "SEARL",
   "name": "The Searle Company Limited",
-  "ldcp": 71.88,
-  "current": 72.02,
-  "change_pct": 0.19499999999999998,
-  "weight": 0.86,
-  "volume": 549593.0
+  "ldcp": 72.02,
+  "current": 73.84,
+  "change_pct": 2.527,
+  "weight": 0.88,
+  "volume": 860727.0
  },
  {
   "symbol": "SNGP",
   "name": "Sui Northern Gas Pipelines Limited",
-  "ldcp": 79.69,
-  "current": 78.82,
-  "change_pct": -1.0919999999999999,
+  "ldcp": 78.82,
+  "current": 78.7,
+  "change_pct": -0.152,
   "weight": 0.81,
-  "volume": 539020.0
+  "volume": 595636.0
  },
  {
   "symbol": "SYS",
   "name": "Systems Limited",
-  "ldcp": 111.57,
-  "current": 114.84,
-  "change_pct": 2.931,
-  "weight": 4.46,
-  "volume": 3785611.0
+  "ldcp": 114.84,
+  "current": 116.12,
+  "change_pct": 1.115,
+  "weight": 4.49,
+  "volume": 2168979.0
  }
 ]
